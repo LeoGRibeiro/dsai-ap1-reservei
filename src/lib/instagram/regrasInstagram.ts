@@ -25,7 +25,8 @@ function urlInstagram(texto: string): URL | null {
 export function validarPostInstagram(dados: DadosPostInstagram): ErrosPostInstagram {
   const erros: ErrosPostInstagram = {};
   const link = urlInstagram(dados.linkPost ?? "");
-  if (!link || !CAMINHO_POST.test(link.pathname)) {
+  // Sem `#`: o CHECK da tabela só aceita parâmetros (`?...`) depois do código.
+  if (!link || !CAMINHO_POST.test(link.pathname) || link.hash) {
     erros.linkPost = "Cole o link de uma postagem ou reel do Instagram (https://www.instagram.com/p/...).";
   }
   // O upload devolve um endereço `blob:` quando falha; ele só existe no navegador do admin.

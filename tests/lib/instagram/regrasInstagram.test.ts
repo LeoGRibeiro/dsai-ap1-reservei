@@ -39,6 +39,7 @@ describe("validarPostInstagram - link", () => {
     ["javascript", "javascript:alert(1)"],
     ["perfil em vez de post", "https://www.instagram.com/reservei/"],
     ["post sem código", "https://www.instagram.com/p/"],
+    ["com # no fim (o banco recusa)", "https://www.instagram.com/p/C1a2B3c4D5e/#comentario"],
   ])("recusa %s", (_caso, linkPost) => {
     expect(validarPostInstagram({ ...valido, linkPost }).linkPost).toBeDefined();
   });
