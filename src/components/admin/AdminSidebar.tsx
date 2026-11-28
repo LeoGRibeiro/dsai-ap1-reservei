@@ -23,6 +23,7 @@ import {
   Star,
   Images,
   Settings,
+  Camera,
   HelpCircle,
 } from "lucide-react";
 
@@ -38,7 +39,8 @@ export type AdminView =
   | "configuracoes"
   | "eventos"
   | "avaliacoes"
-  | "faq";
+  | "faq"
+  | "instagram";
 
 interface NavItem {
   id: AdminView;
@@ -58,6 +60,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "avaliacoes", label: "Avaliações", icon: Star },
   { id: "financeiro", label: "Financeiro", icon: DollarSign },
   { id: "faq", label: "Perguntas Frequentes", icon: HelpCircle },
+  { id: "instagram", label: "Instagram", icon: Camera },
   { id: "configuracoes", label: "Configurações", icon: Settings },
 ];
 
