@@ -2,6 +2,7 @@
  * Tipos do FAQ gerenciado pelo admin.
  * Spec: SPEC/2026-11-27-faq-gerenciado-admin.md
  */
+import type { ItemOrdenavel } from "@/lib/ordenacao/ordemManual";
 
 export const CATEGORIAS_FAQ = {
   reservas: "Reservas",
@@ -19,13 +20,8 @@ export interface DadosItemFaq {
   categoria: CategoriaFaq;
 }
 
-export interface ItemFaq extends DadosItemFaq {
-  id: string;
-  ordem: number;
-  ativo: boolean;
-  criadoEm: string;
-}
+export interface ItemFaq extends DadosItemFaq, ItemOrdenavel {}
 
 export type ErrosItemFaq = Partial<Record<keyof DadosItemFaq, string>>;
 
-export type DirecaoMovimento = "cima" | "baixo";
+export type { DirecaoMovimento } from "@/lib/ordenacao/ordemManual";

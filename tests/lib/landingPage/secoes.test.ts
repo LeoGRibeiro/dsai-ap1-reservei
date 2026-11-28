@@ -55,6 +55,8 @@ describe("landingPage/secoes - placeholders", () => {
     expect(comPlaceholder).not.toContain(SECAO_IDS.ESCOLINHAS);
     // Fidelidade foi implementada (SPEC/2026-11-27-secao-fidelidade-landing.md).
     expect(comPlaceholder).not.toContain(SECAO_IDS.FIDELIDADE);
+    // Instagram foi implementada (SPEC/2026-11-28-secao-instagram-landing.md).
+    expect(comPlaceholder).not.toContain(SECAO_IDS.INSTAGRAM);
     // Eventos foi implementada (SPEC/2026-11-27-eventos-e-torneios.md).
     expect(comPlaceholder).not.toContain(SECAO_IDS.EVENTOS);
     // Contato foi implementada (SPEC/2026-11-27-secao-contato-landing.md).
