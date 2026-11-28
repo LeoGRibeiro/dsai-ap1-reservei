@@ -132,12 +132,4 @@ export const SECOES_LANDING_PAGE: readonly SecaoLandingPage[] = [
  * a seção é removida daqui e renderizada como componente completo.
  */
 export const PLACEHOLDERS_SECOES: readonly PlaceholderSecao[] = [
-  {
-    secaoId: SECAO_IDS.INSTAGRAM,
-    itensPlanejados: [
-      "Grid com os posts e reels mais recentes",
-      "Clique leva à postagem original",
-      "Botão \"Siga nosso Instagram\"",
-    ],
-  },
 ];

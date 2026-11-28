@@ -21,6 +21,7 @@ import { SecaoEventos } from "@/components/landing/SecaoEventos";
 import { SecaoContato } from "@/components/landing/SecaoContato";
 import { SecaoFaq } from "@/components/landing/SecaoFaq";
 import { SecaoFidelidade } from "@/components/landing/SecaoFidelidade";
+import { SecaoInstagram } from "@/components/landing/SecaoInstagram";
 import { SecaoAvaliacoes } from "@/components/landing/SecaoAvaliacoes";
 import { CabecalhoReserva, ID_TITULO_RESERVA } from "@/components/landing/CabecalhoReserva";
 import { BotaoVoltarAoTopo } from "@/components/landing/BotaoVoltarAoTopo";
@@ -551,6 +552,7 @@ export function PortalCliente() {
             [SECAO_IDS.FIDELIDADE]: <SecaoFidelidade />,
             [SECAO_IDS.EVENTOS]: <SecaoEventos />,
             [SECAO_IDS.AVALIACOES]: <SecaoAvaliacoes />,
+            [SECAO_IDS.INSTAGRAM]: <SecaoInstagram />,
             [SECAO_IDS.FAQ]: <SecaoFaq />,
             [SECAO_IDS.CONTATO]: <SecaoContato />,
           }}
