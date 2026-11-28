@@ -6,24 +6,18 @@
  */
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Eye, EyeOff, HelpCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { HelpCircle, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFaqService } from "@/hooks/useFaqService";
+import { AcoesItemOrdenado } from "./AcoesItemOrdenado";
 import { LIMITES_FAQ, proximaOrdem, validarItemFaq } from "@/lib/faq/regrasFaq";
 import { CATEGORIAS_FAQ, type CategoriaFaq, type DadosItemFaq, type ErrosItemFaq, type ItemFaq } from "@/lib/faq/types";
 
 const VAZIO: DadosItemFaq = { pergunta: "", resposta: "", categoria: "geral" };
 const CLASSE_CAMPO =
   "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none";
-
-type Resultado = { ok: true } | { ok: false; mensagem: string };
-
-function avisarFalha(resultado: Resultado | null): boolean {
-  if (resultado && !resultado.ok) toast.error(resultado.mensagem);
-  return !!resultado?.ok;
-}
 
 export function AdminFaqPage() {
   const { itens, carregando, erro, salvar, excluir, mover, alternarAtivo } = useFaqService("admin");
@@ -58,11 +52,6 @@ export function AdminFaqPage() {
     }
     toast.success(editando === "novo" ? "Pergunta criada." : "Pergunta atualizada.");
     setEditando(null);
-  }
-
-  async function confirmarExclusao(id: string) {
-    if (!window.confirm("Excluir esta pergunta? Esta ação não pode ser desfeita.")) return;
-    if (avisarFalha(await excluir(id))) toast.success("Pergunta excluída.");
   }
 
   return (
@@ -150,39 +139,21 @@ export function AdminFaqPage() {
                   {!item.ativo && <span className="rounded bg-slate-700 px-1.5 text-slate-200">Inativa</span>}
                 </p>
               </div>
-              <div className="flex gap-1">
-                <BotaoIcone rotulo="Subir" icone={ArrowUp} desabilitado={indice === 0}
-                  aoClicar={async () => avisarFalha(await mover(item.id, "cima"))} />
-                <BotaoIcone rotulo="Descer" icone={ArrowDown} desabilitado={indice === itens.length - 1}
-                  aoClicar={async () => avisarFalha(await mover(item.id, "baixo"))} />
-                <BotaoIcone rotulo="Editar" icone={Pencil} aoClicar={() => abrir(item)} />
-                <BotaoIcone rotulo={item.ativo ? "Desativar" : "Ativar"} icone={item.ativo ? EyeOff : Eye}
-                  aoClicar={async () => avisarFalha(await alternarAtivo(item.id))} />
-                <BotaoIcone rotulo="Excluir" icone={Trash2} aoClicar={() => confirmarExclusao(item.id)} />
-              </div>
+              <AcoesItemOrdenado
+                item={item}
+                primeiro={indice === 0}
+                ultimo={indice === itens.length - 1}
+                aoEditar={() => abrir(item)}
+                mover={mover}
+                alternarAtivo={alternarAtivo}
+                excluir={excluir}
+                confirmacaoExclusao="Excluir esta pergunta? Esta ação não pode ser desfeita."
+                avisoExcluido="Pergunta excluída."
+              />
             </li>
           ))}
         </ol>
       )}
     </div>
-  );
-}
-
-function BotaoIcone({
-  rotulo,
-  icone: Icone,
-  aoClicar,
-  desabilitado = false,
-}: {
-  rotulo: string;
-  icone: React.ComponentType<{ className?: string }>;
-  aoClicar: () => unknown;
-  desabilitado?: boolean;
-}) {
-  return (
-    <Button type="button" variant="ghost" size="icon" aria-label={rotulo} title={rotulo}
-      disabled={desabilitado} onClick={() => void aoClicar()}>
-      <Icone className="h-4 w-4" />
-    </Button>
   );
 }
