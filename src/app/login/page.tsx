@@ -179,6 +179,12 @@ export default function LoginPage() {
                   Criar conta grátis
                 </Link>
               </p>
+              <p className="mt-3 text-xs text-slate-500">
+                É da administração?{" "}
+                <Link href="/admin" className="text-slate-300 font-medium hover:text-white transition-colors">
+                  Entrar no painel
+                </Link>
+              </p>
             </div>
           </div>
         </div>
