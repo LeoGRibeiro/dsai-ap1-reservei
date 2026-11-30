@@ -55,14 +55,14 @@ git diff --numstat dbbd51a HEAD -- . ':!prompts' ':!*.md' ':!*.json' ':!*.jsonl'
 
 ### Situação dos critérios na entrega (30/11)
 
-Medido na `main` em `bf4370f`, mais os commits de documentação e sessões deste dia:
+Medido na `main` em 30/11, com os relatórios finais. Relatórios: [revisão do código gerado](docs/ap2/revisao-de-codigo.md), [relatório final](docs/ap2/relatorio-final.md) e [custo de uso](prompts/custos.md) (cerca de US$ 153 a preço de API).
 
 | Critério | Mínimo | Medido |
 | --- | --- | --- |
-| Commits com `Agent:` e `Spec:` | 80% | 137 de 139 (98,6%); os dois sem são um revert e um ajuste de teste sem `Agent:` |
-| Parcela de commits de cada integrante | 30% cada | Alexsandro 80 (57,6%), Jonathan 59 (42,4%) |
+| Commits com `Agent:` e `Spec:` | 80% | 142 de 144 (98,6%); os dois sem são um revert e um ajuste de teste sem `Agent:` |
+| Parcela de commits de cada integrante | 30% cada | Alexsandro 85 (59,0%), Jonathan 59 (41,0%) |
 | Spec antes do código | 100% | 18 de 18 specs da AP2 num commit só delas, antes do primeiro commit de código que as cita |
-| Mediana do tamanho dos commits | < 400 linhas | 103 linhas (138 contando os arquivos de sessão) |
+| Mediana do tamanho dos commits | < 400 linhas | 91 linhas (138 contando os arquivos de sessão) |
 | Dias com commit | 2 por semana | 17, 18, 24, 27, 28 e 30/11 |
 | Cobertura das linhas novas | 70% | 91% (1.625 de 1.767 linhas executáveis novas desde `dbbd51a`, pelo `diff-cover`); o CI exige 70% em cada PR |
 | Duplicação (`jscpd`) | até 5% | 2,74% (medido em 28/11) |
