@@ -75,7 +75,7 @@ Medido em 30/11 na `main`.
 | Commits com `Agent:` e `Spec:` | 80% | 98,6% (142 de 144) |
 | Parcela de commits | 30% cada | Alexsandro 59,0%, Jonathan 41,0% |
 | Spec antes do código | 100% | 18 de 18 |
-| Mediana do tamanho dos commits | < 400 linhas | 103 |
+| Mediana do tamanho dos commits | < 400 linhas | 91 (138 contando as sessões) |
 | Dias com commit | 2 por semana | 17, 18, 24, 27, 28 e 30/11 |
 | Duplicação (`jscpd`) | até 5% | 2,74% (28/11) |
 | CI | verde | `main` verde; 51 de 58 execuções verdes |
