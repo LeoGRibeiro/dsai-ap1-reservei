@@ -40,9 +40,11 @@ import {
   Sparkles,
   Users,
   Gift,
+  LayoutDashboard,
 } from "lucide-react";
 import { useVagasService } from "@/hooks/useVagasService";
 import { useMinhasAvaliacoes } from "@/hooks/useAvaliacoes";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { AvaliarReserva } from "@/components/avaliacoes/AvaliarReserva";
 import { useFidelidadeService } from "@/hooks/useFidelidadeService";
 import { CartelaFidelidadeTimeline } from "@/components/fidelidade/CartelaFidelidadeTimeline";
@@ -65,6 +67,7 @@ export default function MinhaContaPage() {
   const { getTotalNovosInteressados } = useVagasService();
   const { progresso, carregando: carregandoFidelidade, resgatarVoucher } = useFidelidadeService();
   const { porReserva: avaliacoesPorReserva, salvar: salvarAvaliacao } = useMinhasAvaliacoes();
+  const ehAdmin = useAdminAuth().autenticado === true;
   const [agora] = useState(() => new Date());
   const [reservaGerenciarVagas, setReservaGerenciarVagas] = useState<Reserva | null>(null);
   const [reservaParaCancelar, setReservaParaCancelar] = useState<Reserva | null>(null);
@@ -249,6 +252,15 @@ export default function MinhaContaPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {ehAdmin && (
+              <Link
+                href="/admin"
+                className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 transition-colors"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Painel do administrador</span>
+              </Link>
+            )}
             <Button
               variant="ghost"
               size="sm"

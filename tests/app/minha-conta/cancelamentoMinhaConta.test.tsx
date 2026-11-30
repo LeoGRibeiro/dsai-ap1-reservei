@@ -58,6 +58,8 @@ vi.mock("@/components/fidelidade/CartelaFidelidadeTimeline", () => ({ CartelaFid
 vi.mock("@/components/vagas/ModalGerenciarVagas", () => ({ ModalGerenciarVagas: () => null }));
 const avaliacoes = vi.hoisted(() => ({ porReserva: {} as Record<string, unknown>, salvar: vi.fn() }));
 vi.mock("@/hooks/useAvaliacoes", () => ({ useMinhasAvaliacoes: () => avaliacoes }));
+const sessaoAdmin = vi.hoisted(() => ({ autenticado: false as boolean | null }));
+vi.mock("@/hooks/useAdminAuth", () => ({ useAdminAuth: () => sessaoAdmin }));
 
 // "Agora" fixo: 19/11/2026 às 10:00 (horário local)
 const AGORA = new Date(2026, 10, 19, 10, 0, 0);
@@ -192,5 +194,25 @@ describe("Minha Conta - avaliação de reservas jogadas", () => {
     expect(screen.getByLabelText("Nota 4 de 5")).toBeInTheDocument();
     expect(screen.getByText("Publicada")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Avaliar" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Minha Conta - acesso ao painel do administrador", () => {
+  // Spec: SPEC/2026-11-28-acesso-ao-painel-admin.md
+  const botaoPainel = () => screen.queryByRole("link", { name: /Painel do administrador/ });
+
+  it("admin chega ao painel com um clique", () => {
+    sessaoAdmin.autenticado = true;
+    render(<MinhaContaPage />);
+    expect(botaoPainel()).toHaveAttribute("href", "/admin");
+  });
+
+  it.each([
+    ["cliente comum", false],
+    ["sessão ainda em verificação", null],
+  ])("%s não vê o botão do painel", (_caso, autenticado) => {
+    sessaoAdmin.autenticado = autenticado;
+    render(<MinhaContaPage />);
+    expect(botaoPainel()).not.toBeInTheDocument();
   });
 });

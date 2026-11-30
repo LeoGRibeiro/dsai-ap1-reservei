@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { getAnoCopyright, getSecoesDoMenu, montarLinkWhatsApp, rolarParaSecao } from "@/lib/landingPage/navegacao";
 import { SECOES_LANDING_PAGE } from "@/lib/landingPage/secoes";
@@ -111,6 +112,9 @@ export function LandingFooter({
           <p>
             © {ano} {config.descricaoEstabelecimento}. Todos os direitos reservados.
           </p>
+          <Link href="/admin" className="hover:text-slate-300 transition-colors">
+            Área do administrador
+          </Link>
           <p>
             Reservas online por{" "}
             <span className="font-bold text-slate-300">{config.nomePlataforma}</span>
