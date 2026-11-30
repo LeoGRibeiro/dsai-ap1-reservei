@@ -37,7 +37,7 @@ Adicione ao arquivo `claude_desktop_config.json`:
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ]
     }
@@ -53,7 +53,7 @@ Adicione ao arquivo `claude_desktop_config.json`:
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ]
     }
@@ -68,7 +68,7 @@ Adicione ao arquivo `claude_desktop_config.json`:
 Se você prefere instalar uma única vez no seu ambiente Python:
 
 ```bash
-pip install git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server
+pip install git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server
 ```
 
 Após a instalação, o comando `reservei-mcp` estará disponível no seu terminal e na configuração do MCP:
@@ -96,7 +96,7 @@ Para projetos locais ou repositórios onde você queira habilitar o MCP do Reser
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ],
       "env": {

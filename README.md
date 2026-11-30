@@ -1,8 +1,9 @@
 # Reservei 🏟️
 
-**Dupla:** Leonardo G. Ribeiro e Lucas Reis  
+**Dupla (AP1, projeto original):** Leonardo G. Ribeiro e Lucas Reis  
+**Dupla (AP2, este fork):** Alexsandro Costa e Jonathan  
 **Disciplina:** Desenvolvimento de Software Apoiado por IA (DSAI) — 2026.4 | Prof. Gustavo Pinto (UFPA)  
-**URL de Produção:** [https://dsai-ap1-reservei-jykz9j1rz-leo-gr-ibeiro.vercel.app](https://dsai-ap1-reservei-jykz9j1rz-leo-gr-ibeiro.vercel.app)  
+**URL de Produção:** [https://dsai-ap2-reservei.vercel.app](https://dsai-ap2-reservei.vercel.app)  
 
 ---
 
@@ -124,7 +125,7 @@ No arquivo de configuração do seu assistente de IA (ex.: Claude Desktop ou `.c
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ]
     }
@@ -170,8 +171,8 @@ npm test
 
 ### 1. Clonar o Repositório
 ```bash
-git clone https://github.com/LeoGRibeiro/dsai-ap1-reservei.git
-cd dsai-ap1-reservei
+git clone https://github.com/sandroccosta/dsai-ap2-reservei.git
+cd dsai-ap2-reservei
 ```
 
 ### 2. Configurar as Variáveis de Ambiente
