@@ -19,7 +19,12 @@ import {
   GraduationCap,
   UsersRound,
   Gift,
+  Trophy,
+  Star,
   Images,
+  Settings,
+  Camera,
+  HelpCircle,
 } from "lucide-react";
 
 export type AdminView =
@@ -30,7 +35,12 @@ export type AdminView =
   | "escolinhas"
   | "grupos"
   | "fidelidade"
-  | "financeiro";
+  | "financeiro"
+  | "configuracoes"
+  | "eventos"
+  | "avaliacoes"
+  | "faq"
+  | "instagram";
 
 interface NavItem {
   id: AdminView;
@@ -46,7 +56,12 @@ const NAV_ITEMS: NavItem[] = [
   { id: "escolinhas", label: "Escolinhas", icon: GraduationCap },
   { id: "grupos", label: "Grupos", icon: UsersRound },
   { id: "fidelidade", label: "Fidelidade", icon: Gift },
+  { id: "eventos", label: "Eventos", icon: Trophy },
+  { id: "avaliacoes", label: "Avaliações", icon: Star },
   { id: "financeiro", label: "Financeiro", icon: DollarSign },
+  { id: "faq", label: "Perguntas Frequentes", icon: HelpCircle },
+  { id: "instagram", label: "Instagram", icon: Camera },
+  { id: "configuracoes", label: "Configurações", icon: Settings },
 ];
 
 interface Props {

@@ -1,8 +1,75 @@
 # Reservei 🏟️
 
-**Dupla:** Leonardo G. Ribeiro e Lucas Reis  
-**Disciplina:** Desenvolvimento de Software Apoiado por IA (DSAI) — 2026.4 | Prof. Gustavo Pinto (UFPA)  
-**URL de Produção:** [https://dsai-ap1-reservei-jykz9j1rz-leo-gr-ibeiro.vercel.app](https://dsai-ap1-reservei-jykz9j1rz-leo-gr-ibeiro.vercel.app)  
+**Agendamento de quadras para complexos esportivos.** O cliente vê os horários livres, reserva pagando o sinal por Pix (simulado) e acompanha as reservas na própria conta. O complexo cuida da agenda, dos contratos fixos, do financeiro e do conteúdo do site num painel.
+
+### Acesse: **<https://dsai-ap2-reservei.vercel.app/>**
+
+[![CI](https://github.com/sandroccosta/dsai-ap2-reservei/actions/workflows/ci.yml/badge.svg)](https://github.com/sandroccosta/dsai-ap2-reservei/actions/workflows/ci.yml)
+
+| Endereço | O que é |
+| --- | --- |
+| <https://dsai-ap2-reservei.vercel.app/> | O site e o agendamento (deploy da `main` na Vercel) |
+| <https://dsai-ap2-reservei.vercel.app/cadastro> | Criação da conta do cliente (WhatsApp e senha) |
+| <https://dsai-ap2-reservei.vercel.app/minha-conta> | Reservas, cancelamento, fidelidade e avaliações do cliente |
+| <https://dsai-ap2-reservei.vercel.app/admin> | Painel do complexo (só contas cadastradas como administrador) |
+| <https://github.com/sandroccosta/dsai-ap2-reservei> | Este repositório (fork do projeto da AP1) |
+
+Projeto da disciplina **Desenvolvimento de Software Apoiado por IA** (UFPA, 2026), Prof. Gustavo Pinto.
+
+| Etapa | Quem | Papel |
+| --- | --- | --- |
+| AP1 | Leonardo Ribeiro ([@LeoGRibeiro](https://github.com/LeoGRibeiro)) e Lucas Reis ([@Lucas-xps](https://github.com/Lucas-xps)) | Criaram o Reservei; na AP2, são os clientes |
+| AP2 | Alexsandro Costa ([@sandroccosta](https://github.com/sandroccosta)) e Jonathan Fagundes ([@jonathanfufu](https://github.com/jonathanfufu)) | Evoluíram o projeto neste fork |
+
+## O que mudou na AP2
+
+A AP2 começou tornando confiável o que já existia: na AP1, os dados de clientes e as senhas ficavam legíveis para qualquer visitante com a chave pública do site, e só a tela, não o banco, evitava duas reservas no mesmo horário. Depois disso, completamos as seções do site que estavam "em construção" e o que faltava no painel. Escopo e regras de trabalho em [`SPEC/2026-11-17-fundacao-qualidade.md`](SPEC/2026-11-17-fundacao-qualidade.md); cada item abaixo tem a sua spec em [`SPEC/`](SPEC/).
+
+- **Banco novo e migrações versionadas** ([correção do schema](SPEC/2026-11-17-correcao-schema-banco-novo.md), [migrações](SPEC/2026-11-17-pipeline-migracoes-supabase.md)): o schema herdado não criava o banco do zero. Agora toda mudança de banco é um arquivo em [`supabase/migrations/`](supabase/migrations/), validado no CI contra um Supabase local e aplicado em produção pela integração do Supabase quando o PR entra na `main`.
+- **Login de verdade** ([admin](SPEC/2026-11-18-login-real-admin.md), [cliente](SPEC/2026-11-24-login-cliente-supabase-auth.md)): o cliente entra com WhatsApp e senha pelo Supabase Auth, em vez de uma senha em texto puro que qualquer visitante lia. O painel exige e-mail e senha de uma conta cadastrada como administrador.
+- **Permissões no banco** ([RLS](SPEC/2026-11-24-rls-por-usuario-e-admin.md)): o banco decide quem lê e altera cada dado. O cliente vê só as próprias reservas, a grade pública não mostra nome, WhatsApp nem CPF de ninguém e só o administrador vê tudo.
+- **Reserva sem conflito** ([reserva atômica](SPEC/2026-11-24-reserva-atomica.md)): o banco impede que o mesmo horário seja reservado duas vezes, libera sozinho os horários de pagamentos abandonados e o cliente recebe uma mensagem clara quando a reserva não pôde ser gravada.
+- **Preço e financeiro corretos** ([preços](SPEC/2026-11-27-precos-fonte-unica.md), [financeiro e CSV](SPEC/2026-11-27-financeiro-correto-e-csv.md)): preço e sinal vêm de uma única regra; bloqueios e reservas provisórias deixaram de contar como receita; o financeiro exporta CSV.
+- **Cancelamento pelo cliente** ([24 horas](SPEC/2026-11-27-cancelamento-24h-cliente.md)): na Minha Conta, com pelo menos 24 horas de antecedência.
+- **Configurações do complexo** ([spec](SPEC/2026-11-27-configuracoes-complexo.md)): nome, contato, endereço, redes sociais e horário de funcionamento são editados no painel e usados pelo site inteiro.
+- **Eventos e torneios** ([spec](SPEC/2026-11-27-eventos-e-torneios.md)): página pública de cada evento com inscrição de times, chave de mata-mata (com byes, pênaltis e W.O.), seção no site e tela no painel. Publicar um evento bloqueia a quadra no horário.
+- **Avaliações de clientes** ([spec](SPEC/2026-11-27-avaliacoes-de-clientes.md)): só quem tem reserva concluída avalia, pela Minha Conta; o complexo modera no painel e as aprovadas aparecem no site.
+- **Seções do site** ([contato com mapa](SPEC/2026-11-27-secao-contato-landing.md), [fidelidade](SPEC/2026-11-27-secao-fidelidade-landing.md), [perguntas frequentes](SPEC/2026-11-27-faq-gerenciado-admin.md), [Instagram](SPEC/2026-11-28-secao-instagram-landing.md)): as perguntas frequentes e os posts do Instagram são gerenciados pelo painel.
+- **Acesso ao painel** ([spec](SPEC/2026-11-28-acesso-ao-painel-admin.md)): links no rodapé e no login do cliente, e um botão na Minha Conta quando quem está logado é administrador.
+- **Servidor MCP corrigido** ([spec](SPEC/2026-11-17-fundacao-qualidade.md)): sem chave do Supabase no código, compatível com a chave nova do Supabase e sem dizer ao agente que a reserva foi gravada quando o banco recusou.
+- **Qualidade e processo**: CI em todo PR e na `main` com lint, tipos, testes, build, cobertura das linhas novas (mínimo de 70%), testes do servidor MCP e varredura de segredos (`gitleaks`); `next` atualizado para 16.4.6 (alerta crítico de segurança).
+
+### Quanto código entrou
+
+Linhas adicionadas e removidas desde o último commit da AP1 (`dbbd51a`), por `git diff --numstat`, sem Markdown, JSON, YAML, CSV, texto, SVG, lockfiles e `prompts/`. A conta inclui linhas em branco e comentários. Medido em 30/11 na `main` (`bf4370f`):
+
+| Parte | Arquivos novos ou alterados | Linhas adicionadas | Linhas removidas |
+| --- | ---: | ---: | ---: |
+| Aplicação, migrações e scripts | 107 | 7.832 | 1.192 |
+| Testes (`tests/`) | 74 | 7.119 | 12 |
+| **Total** | **181** | **14.951** | **1.204** |
+
+```bash
+git diff --numstat dbbd51a HEAD -- . ':!prompts' ':!*.md' ':!*.json' ':!*.jsonl' ':!*.yml' ':!*.yaml' ':!*.csv' ':!*.txt' ':!*.svg' ':!*lock*'
+```
+
+### Situação dos critérios na entrega (30/11)
+
+Medido na `main` em 30/11, com os relatórios finais. Relatórios: [revisão do código gerado](docs/ap2/revisao-de-codigo.md), [relatório final](docs/ap2/relatorio-final.md) e [custo de uso](prompts/custos.md) (cerca de US$ 153 a preço de API).
+
+| Critério | Mínimo | Medido |
+| --- | --- | --- |
+| Commits com `Agent:` e `Spec:` | 80% | 142 de 144 (98,6%); os dois sem são um revert e um ajuste de teste sem `Agent:` |
+| Parcela de commits de cada integrante | 30% cada | Alexsandro 85 (59,0%), Jonathan 59 (41,0%) |
+| Spec antes do código | 100% | 18 de 18 specs da AP2 num commit só delas, antes do primeiro commit de código que as cita |
+| Mediana do tamanho dos commits | < 400 linhas | 91 linhas (138 contando os arquivos de sessão) |
+| Dias com commit | 2 por semana | 17, 18, 24, 27, 28 e 30/11 |
+| Cobertura das linhas novas | 70% | 91% (1.625 de 1.767 linhas executáveis novas desde `dbbd51a`, pelo `diff-cover`); o CI exige 70% em cada PR |
+| Duplicação (`jscpd`) | até 5% | 2,74% (medido em 28/11) |
+| CI | verde | `main` verde; 51 de 58 execuções verdes (88%) |
+| Segredos | zero | `gitleaks` no CI sem vazamento |
+| URL pública com a `main` | no ar | <https://dsai-ap2-reservei.vercel.app/> |
+| Sessões registradas | 100% | [`prompts/sessoes/`](prompts/sessoes/), com os tokens de cada dia |
 
 ---
 
@@ -71,7 +138,7 @@ A aplicação elimina o problema clássico de conflito de horários (*double boo
 | **Rolagem Suave** | [Lenis](https://lenis.darkroom.engineering/) | Rolagem inercial suave para a Landing Page |
 | **Estado Global** | [Zustand](https://zustand-demo.pmnd.rs/) | Gestão de estado performática com persistência |
 | **Backend & Banco de Dados** | [Supabase](https://supabase.com/) (PostgreSQL) | Persistência na nuvem, RLS, Storage e Realtime |
-| **Testes Automatizados** | [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) | 339 testes unitários e de componentes |
+| **Testes Automatizados** | [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) | 830 testes unitários e de componentes; `pytest` no servidor MCP |
 | **Notificações** | [Sonner](https://sonner.emilkowal.ski/) | Toasts intuitivos de feedback ao usuário |
 
 ---
@@ -85,7 +152,9 @@ reservei/
 ├── SPEC/                  # Especificações técnicas datadas (SDD)
 ├── prompts/
 │   └── sessoes/           # Exportações brutas dos diálogos com agentes de IA
-├── tests/                 # Suíte completa de testes automatizados (32 arquivos)
+├── supabase/
+│   └── migrations/        # Migrações versionadas do banco (aplicadas no merge da main)
+├── tests/                 # Suíte de testes automatizados (88 arquivos do Vitest e os testes do MCP)
 │   ├── components/        # Testes de componentes (Admin, Landing, Portal, Vagas)
 │   ├── hooks/             # Testes de hooks customizados de navegação e domínio
 │   ├── lib/               # Testes de serviços, regras de negócio e cálculos
@@ -100,7 +169,7 @@ reservei/
     │   ├── institucional/ # Repositórios e helpers de conteúdo institucional
     │   ├── landingPage/   # Configurações de seções e navegação
     │   ├── recorrencia/   # Algoritmos de contratos contínuos e ocorrências
-    │   ├── supabase/      # Clients Supabase, repositórios de dados e schema.sql
+    │   ├── supabase/      # Clients Supabase, repositórios de dados
     │   └── vagas/         # Regras de negócio de vagas compartilhadas
     └── store/             # Stores Zustand (autenticação, reservas, contratos)
 ```
@@ -111,7 +180,7 @@ O Reservei disponibiliza um **Servidor MCP Oficial** ([`mcp_server/`](./mcp_serv
 
 ### Ferramentas Expostas ao Agente:
 1. `consultar_disponibilidade`: Grade em tempo real de horários livres e ocupados por data (`AAAA-MM-DD`).
-2. `buscar_reservas_cliente`: Localização do histórico de reservas por número de telefone/WhatsApp.
+2. `buscar_reservas_cliente`: Orienta o cliente a consultar as próprias reservas em "Minha Conta", no site (a consulta por telefone foi desativada pela RLS).
 3. `criar_reserva`: Agendamento seguro com bloqueio imediato e prevenção contra *double booking* (requer autorização humana `ask`).
 
 ### Como Usar em Qualquer Assistente (Zero-Config via `uvx`):
@@ -124,7 +193,7 @@ No arquivo de configuração do seu assistente de IA (ex.: Claude Desktop ou `.c
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ]
     }
@@ -138,26 +207,31 @@ No arquivo de configuração do seu assistente de IA (ex.: Claude Desktop ou `.c
 
 ## 🤖 Ferramentas e Modelos de IA Utilizados
 
-Conforme exigido pelo processo da disciplina:
-* **Ambientes de Desenvolvimento:** Google Antigravity IDE & Claude Code
-* **Modelos Utilizados:** Gemini 3.1 Pro, Gemini 3.8 Flash, Claude 3.5 Sonnet, Claude 3.7 Sonnet e GPT-4o
-* **Registros de Sessão:** Arquivos brutos armazenados e versionados na pasta [`prompts/sessoes/`](./prompts/sessoes/).
+| Etapa | Ferramenta | Modelos |
+| --- | --- | --- |
+| AP1 | Google Antigravity IDE e Claude Code | Gemini 3.1 Pro, Gemini 3.8 Flash, Claude 3.5 Sonnet, Claude 3.7 Sonnet e GPT-4o |
+| AP2 | Claude Code (extensão do VS Code) | Claude Opus 5.5 (`claude-opus-5-5`): specs, testes, implementação, revisão de PRs e deploy |
+
+Os registros das sessões, com os tokens de cada dia, estão em [`prompts/sessoes/`](./prompts/sessoes/).
 
 ---
 
 ## 🧪 Qualidade de Software e Testes
 
-A aplicação conta com **339 testes automatizados** (distribuídos em 32 arquivos) cobrindo fluxos críticos de negócio:
-* Prevenção de conflito de horários (*double booking*).
+A aplicação conta com **830 testes automatizados** em 88 arquivos (eram 339 em 32 arquivos ao fim da AP1), cobrindo fluxos críticos de negócio:
+* Prevenção de conflito de horários (*double booking*), reserva atômica e expiração da reserva provisória.
+* Login de cliente e de administrador, regras de acesso e cancelamento com 24 horas de antecedência.
+* Preço e sinal, financeiro e exportação em CSV, eventos e torneios, avaliações e conteúdo gerenciado pelo painel.
 * Projeção e materialização de contratos recorrentes de escolinhas e grupos.
 * Cálculo de cancelamento com aviso prévio e regras de liberação de slots.
 * Ticket médio ponderado e regras de expiração de selos da campanha de fidelidade.
 * Interesses em vagas abertas e controle de capacidade máxima.
 * Renderização de componentes, modais, acessibilidade e interações de interface.
 
-Para executar a suíte de testes:
+Para executar a suíte de testes (com cobertura, como no CI):
 ```bash
 npm test
+npm run test:coverage
 ```
 
 ---
@@ -170,8 +244,8 @@ npm test
 
 ### 1. Clonar o Repositório
 ```bash
-git clone https://github.com/LeoGRibeiro/dsai-ap1-reservei.git
-cd dsai-ap1-reservei
+git clone https://github.com/sandroccosta/dsai-ap2-reservei.git
+cd dsai-ap2-reservei
 ```
 
 ### 2. Configurar as Variáveis de Ambiente
@@ -193,9 +267,9 @@ O painel administrativo pode ser acessado em [http://localhost:3000/admin](http:
 
 ---
 
-## 📊 Contagem Oficial de Linhas de Código (`cloc`)
+## 📊 Contagem de Linhas de Código da AP1 (`cloc`)
 
-Contagem realizada através do `cloc` com os filtros oficiais exigidos pela avaliação da AP1:
+Linha de base da AP1, antes deste fork. O código que entrou na AP2 está em [Quanto código entrou](#quanto-código-entrou). Contagem feita pelo `cloc` com os filtros exigidos na avaliação da AP1:
 
 ```bash
 cloc . --vcs=git \

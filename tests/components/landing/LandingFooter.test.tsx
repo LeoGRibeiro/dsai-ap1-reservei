@@ -88,4 +88,10 @@ describe("LandingFooter - Componente", () => {
     const lista = screen.getByRole("list", { name: "Redes sociais" });
     expect(within(lista).queryAllByRole("link")).toHaveLength(0);
   });
+
+  // Spec: SPEC/2026-11-28-acesso-ao-painel-admin.md
+  it("leva à área do administrador sem precisar digitar o endereço", () => {
+    render(<LandingFooter />);
+    expect(screen.getByRole("link", { name: "Área do administrador" })).toHaveAttribute("href", "/admin");
+  });
 });

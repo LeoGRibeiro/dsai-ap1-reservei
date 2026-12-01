@@ -18,6 +18,11 @@ import { AdminEscolinhasPage } from "./AdminEscolinhasPage";
 import { AdminGruposPage } from "./AdminGruposPage";
 import { AdminFidelidadePage } from "./AdminFidelidadePage";
 import { AdminInstitucionalPage } from "./AdminInstitucionalPage";
+import { AdminConfiguracoesPage } from "./AdminConfiguracoesPage";
+import { AdminEventosPage } from "./AdminEventosPage";
+import { AdminFaqPage } from "./AdminFaqPage";
+import { AdminInstagramPage } from "./AdminInstagramPage";
+import { AdminAvaliacoesPage } from "./AdminAvaliacoesPage";
 
 // Placeholder pages para futuras specs
 function PlaceholderPage({ titulo }: { titulo: string }) {
@@ -92,6 +97,11 @@ export function AdminShell({ initialView = "dashboard" }: Props) {
           {view === "escolinhas" && <AdminEscolinhasPage />}
           {view === "grupos" && <AdminGruposPage />}
           {view === "fidelidade" && <AdminFidelidadePage />}
+          {view === "configuracoes" && <AdminConfiguracoesPage />}
+          {view === "eventos" && <AdminEventosPage />}
+          {view === "faq" && <AdminFaqPage />}
+          {view === "instagram" && <AdminInstagramPage />}
+          {view === "avaliacoes" && <AdminAvaliacoesPage />}
         </div>
       </main>
     </div>

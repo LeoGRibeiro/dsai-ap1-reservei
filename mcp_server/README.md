@@ -11,7 +11,7 @@ Permite que assistentes e agentes de Inteligência Artificial (**Claude Desktop*
 | Tool | Tipo | Permissão Padrão | Descrição | Parâmetros |
 | :--- | :--- | :--- | :--- | :--- |
 | `consultar_disponibilidade` | Leitura | `allow` (automática) | Retorna a grade com horários livres e ocupados de cada quadra em uma data específica. | `data` (`AAAA-MM-DD`), `quadra_id` (opcional: `q1`, `q2`, `q3`) |
-| `buscar_reservas_cliente` | Leitura | `allow` (automática) | Localiza todas as reservas (passadas e futuras) associadas ao telefone/WhatsApp informado. | `telefone_ou_whatsapp` (`string`) |
+| `buscar_reservas_cliente` | Leitura | `allow` (automática) | Orienta o cliente a consultar as próprias reservas em "Minha Conta", no site (a consulta por telefone foi desativada pela RLS). | `telefone_ou_whatsapp` (`string`) |
 | `criar_reserva` | Escrita | `ask` (requer aprovação humana) | Cria um agendamento com persistência no Supabase e bloqueio atômico de slot. | `quadra_id`, `data`, `horario`, `nome_cliente`, `whatsapp_cliente`, `esporte` |
 
 ---
@@ -37,7 +37,7 @@ Adicione ao arquivo `claude_desktop_config.json`:
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ]
     }
@@ -53,7 +53,7 @@ Adicione ao arquivo `claude_desktop_config.json`:
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ]
     }
@@ -68,7 +68,7 @@ Adicione ao arquivo `claude_desktop_config.json`:
 Se você prefere instalar uma única vez no seu ambiente Python:
 
 ```bash
-pip install git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server
+pip install git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server
 ```
 
 Após a instalação, o comando `reservei-mcp` estará disponível no seu terminal e na configuração do MCP:
@@ -96,7 +96,7 @@ Para projetos locais ou repositórios onde você queira habilitar o MCP do Reser
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/LeoGRibeiro/dsai-ap1-reservei.git#subdirectory=mcp_server",
+        "git+https://github.com/sandroccosta/dsai-ap2-reservei.git#subdirectory=mcp_server",
         "reservei-mcp"
       ],
       "env": {
@@ -124,14 +124,14 @@ O Model Context Protocol inclui suporte nativo a níveis de autorização:
 
 ---
 
-## ⚙️ Variáveis de Ambiente Opcionais
+## ⚙️ Variáveis de Ambiente
 
-O servidor já vem configurado com conexão direta e segura à instância oficial do Reservei no Supabase. Caso você queira apontar para sua própria infraestrutura ou banco de dados de homologação, defina as variáveis no bloco `"env"` do client:
+O servidor **não traz nenhuma URL ou chave embutida no código**. Para acessar um banco Supabase, defina as variáveis no bloco `"env"` do client (ou em um arquivo `.env`/`.env.local` na pasta de trabalho, na raiz do repositório ou em `src/`). Sem elas, o servidor funciona em **modo local**: as reservas ficam só na memória do processo e nenhum banco é acessado.
 
 | Variável | Padrão | Descrição |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL` ou `SUPABASE_URL` | Instância Oficial Reservei | URL da API REST do Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` ou `SUPABASE_ANON_KEY` | Chave Anon Oficial | Chave pública anônima com permissão RLS de agendamento |
+| `NEXT_PUBLIC_SUPABASE_URL` ou `SUPABASE_URL` | (vazio: modo local) | URL da API REST do Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY` ou `SUPABASE_ANON_KEY` | (vazio: modo local) | Chave pública do projeto (publishable key `sb_publishable_...` ou anon key JWT) |
 
 Exemplo de customização:
 ```json
@@ -141,7 +141,7 @@ Exemplo de customização:
       "command": "reservei-mcp",
       "env": {
         "SUPABASE_URL": "https://seu-projeto.supabase.co",
-        "SUPABASE_ANON_KEY": "sua-chave-anon"
+        "SUPABASE_PUBLISHABLE_KEY": "sua-chave-publica"
       }
     }
   }

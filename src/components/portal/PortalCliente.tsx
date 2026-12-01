@@ -17,6 +17,12 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingSecoesPlaceholder } from "@/components/landing/LandingSecoesPlaceholder";
 import { SecaoEstrutura } from "@/components/landing/SecaoEstrutura";
 import { SecaoEscolinhas } from "@/components/landing/SecaoEscolinhas";
+import { SecaoEventos } from "@/components/landing/SecaoEventos";
+import { SecaoContato } from "@/components/landing/SecaoContato";
+import { SecaoFaq } from "@/components/landing/SecaoFaq";
+import { SecaoFidelidade } from "@/components/landing/SecaoFidelidade";
+import { SecaoInstagram } from "@/components/landing/SecaoInstagram";
+import { SecaoAvaliacoes } from "@/components/landing/SecaoAvaliacoes";
 import { CabecalhoReserva, ID_TITULO_RESERVA } from "@/components/landing/CabecalhoReserva";
 import { BotaoVoltarAoTopo } from "@/components/landing/BotaoVoltarAoTopo";
 import { SmoothScrollProvider } from "@/components/landing/SmoothScrollProvider";
@@ -26,6 +32,9 @@ import { useReservasService } from "@/hooks/useReservasService";
 import { useContratosService } from "@/hooks/useContratosService";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { useFidelidadeService } from "@/hooks/useFidelidadeService";
+import { useConfiguracoesComplexo } from "@/hooks/useConfiguracoesComplexo";
+import { paraConfiguracaoSite } from "@/lib/configuracoes/configuracoesComplexo";
+import { montarLinkWhatsApp } from "@/lib/landingPage/navegacao";
 import type { VoucherFidelidade } from "@/lib/fidelidade/types";
 import { aplicarDescontoVouchers } from "@/lib/fidelidade/fidelidadeService";
 import { isTelefoneBloqueado } from "@/lib/supabase/authService";
@@ -59,6 +68,7 @@ export function PortalCliente() {
 
   // ── Autenticação de Usuário & Fidelidade ──────────────────────────────────
   const { user, isAutenticado } = useUserAuth();
+  const { configuracoes } = useConfiguracoesComplexo();
   const { progresso, consumirVouchersNoCheckout } = useFidelidadeService();
   const [mostrarModalPosCadastro, setMostrarModalPosCadastro] = useState(false);
   const [dadosUltimaReserva, setDadosUltimaReserva] = useState<{
@@ -172,6 +182,15 @@ export function PortalCliente() {
     setVouchersSelecionadosIds([]);
   }, []);
 
+  /** O banco recusou a reserva (horário tomado ou prazo vencido): volta para a grade. */
+  const voltarParaGradeComErro = useCallback((erro: string) => {
+    toast.error("Reserva não concluída", { description: erro, duration: 7000 });
+    setEtapa(null);
+    setReservaIdAtual(null);
+    setDadosForm(null);
+    setHorariosSelecionados([]);
+  }, []);
+
   const handleContinuar = useCallback(async () => {
     if (!quadraSelecionada || horariosSelecionados.length === 0) return;
 
@@ -194,28 +213,32 @@ export function PortalCliente() {
       }
     }
 
-    const id = criarReservaEmProcessamento({
+    const criacao = await criarReservaEmProcessamento({
       quadraId: quadraSelecionada,
       data: dataSelecionada,
       horarios: horariosSelecionados,
       userId: user?.id,
     });
-    setReservaIdAtual(id);
+    if (!criacao.ok) {
+      setIsCarrinhoOpen(false);
+      voltarParaGradeComErro(criacao.erro);
+      return;
+    }
+    setReservaIdAtual(criacao.id);
     setIsCarrinhoOpen(false);
     setEtapa("formulario");
   }, [
     quadraSelecionada,
     horariosSelecionados,
     dataSelecionada,
-    user?.id,
-    user?.bloqueado,
-    user?.telefone,
+    user,
     criarReservaEmProcessamento,
+    voltarParaGradeComErro,
   ]);
 
   /** Formulário de dados e escolha de pagamento confirmados */
   const handleFormConfirmar = useCallback(
-    (dados: DadosIdentificacao, tipoPagamento: "sinal" | "integral") => {
+    async (dados: DadosIdentificacao, tipoPagamento: "sinal" | "integral") => {
       if (!reservaIdAtual) return;
       setDadosForm(dados);
       setTipoPagamentoEscolhido(tipoPagamento);
@@ -248,7 +271,11 @@ export function PortalCliente() {
 
       // Se a reserva for 100% coberta pelos vouchers de fidelidade (valorTotal === 0)
       if (isGratis) {
-        confirmarPagamento(reservaIdAtual, "integral");
+        const pagamento = await confirmarPagamento(reservaIdAtual, "integral");
+        if (!pagamento.ok) {
+          voltarParaGradeComErro(pagamento.erro);
+          return;
+        }
 
         // Consome os vouchers selecionados utilizados nesta reserva
         void consumirVouchersNoCheckout(
@@ -301,6 +328,7 @@ export function PortalCliente() {
       confirmarPagamento,
       consumirVouchersNoCheckout,
       isAutenticado,
+      voltarParaGradeComErro,
     ]
   );
 
@@ -308,7 +336,7 @@ export function PortalCliente() {
    * Simula pagamento Pix — confirmação com o tipo escolhido previamente.
    */
   const handleSimularPagamento = useCallback(
-    (tipo: "sinal" | "integral") => {
+    async (tipo: "sinal" | "integral") => {
       if (!reservaIdAtual) return;
 
       // Validação de 1 minuto antes do início do primeiro horário
@@ -322,7 +350,11 @@ export function PortalCliente() {
         }
       }
 
-      confirmarPagamento(reservaIdAtual, tipo);
+      const pagamento = await confirmarPagamento(reservaIdAtual, tipo);
+      if (!pagamento.ok) {
+        voltarParaGradeComErro(pagamento.erro);
+        return;
+      }
 
       // Consome os vouchers de fidelidade selecionados se foram aplicados nesta reserva
       if (vouchersAtivosParaReserva.length > 0 && reservaIdAtual) {
@@ -369,6 +401,7 @@ export function PortalCliente() {
       horariosSelecionados,
       vouchersAtivosParaReserva,
       consumirVouchersNoCheckout,
+      voltarParaGradeComErro,
     ]
   );
 
@@ -433,7 +466,12 @@ export function PortalCliente() {
                   </div>
                 </div>
                 <a
-                  href={`https://wa.me/5500000000000?text=${encodeURIComponent("Olá, gostaria de entender o motivo do bloqueio da minha conta no Reservei.")}`}
+                  href={
+                    montarLinkWhatsApp(
+                      configuracoes.whatsapp,
+                      "Olá, gostaria de entender o motivo do bloqueio da minha conta no Reservei."
+                    ) ?? undefined
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-500/40 font-bold text-xs flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
@@ -509,10 +547,19 @@ export function PortalCliente() {
         <SecaoEscolinhas />
 
         {/* ── Seções institucionais futuras (placeholders das próximas specs) ── */}
-        <LandingSecoesPlaceholder />
+        <LandingSecoesPlaceholder
+          implementadas={{
+            [SECAO_IDS.FIDELIDADE]: <SecaoFidelidade />,
+            [SECAO_IDS.EVENTOS]: <SecaoEventos />,
+            [SECAO_IDS.AVALIACOES]: <SecaoAvaliacoes />,
+            [SECAO_IDS.INSTAGRAM]: <SecaoInstagram />,
+            [SECAO_IDS.FAQ]: <SecaoFaq />,
+            [SECAO_IDS.CONTATO]: <SecaoContato />,
+          }}
+        />
 
         {/* ── Rodapé ─────────────────────────────────────────────────── */}
-        <LandingFooter />
+        <LandingFooter config={paraConfiguracaoSite(configuracoes)} />
 
         {/* Botão flutuante carrinho (mobile) */}
         <BotaoCarrinhoMobile
